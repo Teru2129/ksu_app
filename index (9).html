@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KSU 周辺おすすめスポットMAP 〜保護者の方へ〜</title>
+<style>
+  :root {
+    --primary: #1e40af;
+    --primary-light: #3b82f6;
+    --primary-bg: #eff6ff;
+    --accent: #0284c7;
+    --text-main: #1e293b;
+    --text-sub: #475569;
+    --bg-body: #f8fafc;
+    --white: #ffffff;
+    --border: #cbd5e1;
+    --parking-yes: #15803d;
+    --parking-yes-bg: #dcfce7;
+    --parking-no: #475569;
+    --parking-no-bg: #f1f5f9;
+    --slope-flat: #0369a1;
+    --slope-flat-bg: #e0f2fe;
+    --slope-hill: #b45309;
+    --slope-hill-bg: #fef3c7;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.6;
+  }
+
+  /* ヘッダー */
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: var(--white);
+    padding: 2rem 1rem 2.5rem;
+    text-align: center;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    font-size: 0.85rem;
+    padding: 0.25rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+  }
+
+  header p {
+    font-size: 0.95rem;
+    max-width: 640px;
+    margin: 0 auto;
+    opacity: 0.95;
+  }
+
+  main {
+    max-width: 840px;
+    margin: -1.2rem auto 3rem;
+    padding: 0 1rem;
+  }
+
+  /* セクション共通 */
+  .section-card {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid #e2e8f0;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    color: var(--primary);
+    border-left: 5px solid var(--primary-light);
+    padding-left: 0.75rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* イラストマップコンテナ */
+  .map-wrapper {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+    border: 1px solid #bfdbfe;
+    background: #f0f9ff;
+  }
+
+  .map-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .pin-group {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+
+  .pin-group:hover {
+    transform: translateY(-3px);
+  }
+
+  .map-caption {
+    font-size: 0.85rem;
+    color: var(--text-sub);
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  /* フィルターボタン */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .filter-btn {
+    background: var(--white);
+    border: 1.5px solid var(--primary-light);
+    color: var(--primary);
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn.active,
+  .filter-btn:hover {
+    background: var(--primary);
+    color: var(--white);
+  }
+
+  /* スポットカード */
+  .spot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .spot-card {
+    background: var(--white);
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    padding: 1.4rem;
+    box-shadow: 0 2px 8px rgba(30, 64, 175, 0.05);
+    transition: box-shadow 0.3s, border-color 0.3s;
+    scroll-margin-top: 1.5rem;
+  }
+
+  .spot-card.highlight {
+    border: 2px solid var(--primary-light);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+  }
+
+  .spot-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .spot-num {
+    background: var(--primary);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 1.05rem;
+    min-width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .spot-title-area h3 {
+    font-size: 1.2rem;
+    color: var(--text-main);
+    margin-bottom: 0.2rem;
+  }
+
+  .spot-genre {
+    font-size: 0.82rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* 重要バッジ（駐車場・高低差） */
+  .info-badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .badge-parking-yes {
+    background: var(--parking-yes-bg);
+    color: var(--parking-yes);
+    border: 1px solid #bbf7d0;
+  }
+
+  .badge-parking-no {
+    background: var(--parking-no-bg);
+    color: var(--parking-no);
+    border: 1px solid #e2e8f0;
+  }
+
+  .badge-slope-flat {
+    background: var(--slope-flat-bg);
+    color: var(--slope-flat);
+    border: 1px solid #bae6fd;
+  }
+
+  .badge-slope-hill {
+    background: var(--slope-hill-bg);
+    color: var(--slope-hill);
+    border: 1px solid #fde68a;
+  }
+
+  /* 大学生コメント */
+  .student-voice {
+    background: var(--primary-bg);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    font-size: 0.93rem;
+    color: var(--text-main);
+    position: relative;
+  }
+
+  .student-voice-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+  }
+
+  .spot-meta {
+    margin-top: 0.85rem;
+    font-size: 0.85rem;
+    color: var(--text-sub);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  /* フッター */
+  footer {
+    background: #1e293b;
+    color: #cbd5e1;
+    padding: 2rem 1rem;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  footer p {
+    max-width: 680px;
+    margin: 0 auto 0.5rem;
+  }
+
+  @media (max-width: 600px) {
+    header h1 {
+      font-size: 1.35rem;
+    }
+    .section-card {
+      padding: 1.1rem;
+    }
+    .spot-card {
+      padding: 1.1rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="header-badge">オープンキャンパスご来校の保護者様へ</span>
+  <h1>KSU 周辺おすすめスポットMAP</h1>
+  <p>現役の京産大生が選ぶ、休憩・ランチ・立ち寄りスポット5選。<br>大学周辺ならではの「坂道（高低差）」と「駐車場」の目安もまとめました。</p>
+</header>
+
+<main>
+  <!-- エリアマップセクション -->
+  <section class="section-card">
+    <h2 class="section-title">
+      <span>エリア位置関係＆高低差イラストMAP</span>
+    </h2>
+    <div class="map-wrapper">
+      <!-- シンプルなイラスト風SVGマップ（高低差の視覚化） -->
+      <svg class="map-svg" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KSUと周辺スポットの高低差イラストマップ">
+        <defs>
+          <!-- 丘陵（高台）から市街地（平坦）へのグラデーション -->
+          <linearGradient id="elevationGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#dbeafe" />
+            <stop offset="42%" stop-color="#eff6ff" />
+            <stop offset="100%" stop-color="#f8fafc" />
+          </linearGradient>
+        </defs>
+
+        <!-- 背景 -->
+        <rect width="800" height="440" fill="url(#elevationGrad)" />
+
+        <!-- 山のシルエット（北側・神山エリア） -->
+        <path d="M0,95 Q140,20 290,85 T600,70 T800,95 L800,0 L0,0 Z" fill="#bfdbfe" opacity="0.6" />
+        <text x="35" y="42" fill="#1e3a8a" font-size="14" font-weight="bold">▲ 北側：神山（こうやま）エリア【高台・坂道多め】</text>
+
+        <!-- 賀茂川（西側を流れる川） -->
+        <path d="M120,120 Q150,260 110,440" stroke="#7dd3fc" stroke-width="22" fill="none" stroke-linecap="round" />
+        <text x="82" y="310" fill="#0369a1" font-size="13" font-weight="bold" transform="rotate(-82 82,310)">賀茂川</text>
+
+        <!-- 高低差の境界ライン（坂道ゾーン） -->
+        <path d="M0,185 Q400,205 800,175" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6,6" fill="none" />
+        
+        <!-- 坂道インジケーター（矢印） -->
+        <g transform="translate(385, 162)">
+          <rect x="-75" y="-14" width="150" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5" />
+          <text x="0" y="5" text-anchor="middle" fill="#b45309" font-size="12" font-weight="bold">⬇ ここは急な下り坂 ⬇</text>
+        </g>
+
+        <text x="35" y="418" fill="#0369a1" font-size="14" font-weight="bold">▼ 南側：上賀茂・北山・国際会館エリア【平坦・車やバスで移動しやすい】</text>
+
+        <!-- 主要道路・バスルート -->
+        <path d="M400,105 L400,210 L230,275 L230,385" stroke="#cbd5e1" stroke-width="8" fill="none" stroke-linejoin="round" />
+        <path d="M400,210 L620,250 L620,385" stroke="#cbd5e1" stroke-width="8" fill="none" stroke-linejoin="round" />
+        <path d="M130,355 L720,355" stroke="#cbd5e1" stroke-width="8" fill="none" />
+
+        <!-- KSU（中心・高台） -->
+        <g transform="translate(400, 95)">
+          <rect x="-115" y="-28" width="230" height="52" rx="10" fill="#1e3a8a" />
+          <text x="0" y="-4" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="bold">🏫 KSU</text>
+          <text x="0" y="15" text-anchor="middle" fill="#bfdbfe" font-size="11">（神山キャンパス・標高約140m）</text>
+        </g>
+
+        <!-- 駅・ランドマーク表記 -->
+        <g transform="translate(620, 235)">
+          <rect x="-65" y="-14" width="130" height="26" rx="5" fill="#e2e8f0" />
+          <text x="0" y="4" text-anchor="middle" fill="#334155" font-size="12" font-weight="bold">🚇 国際会館駅 方面</text>
+        </g>
+        <g transform="translate(230, 385)">
+          <rect x="-55" y="-14" width="110" height="26" rx="5" fill="#e2e8f0" />
+          <text x="0" y="4" text-anchor="middle" fill="#334155" font-size="12" font-weight="bold">🚇 北山駅 方面</text>
+        </g>
+
+        <!-- ピン1：大学直近・坂道途中 -->
+        <g class="pin-group" transform="translate(310, 150)" onclick="scrollToSpot('spot-1')">
+          <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#ffffff" stroke-width="3" />
+          <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">1</text>
+          <rect x="-78" y="22" width="156" height="22" rx="4" fill="#ffffff" opacity="0.92" />
+          <text x="0" y="37" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="bold">神山ベーカリー＆カフェ</text>
+        </g>
+
+        <!-- ピン2：上賀茂神社周辺（平坦） -->
+        <g class="pin-group" transform="translate(215, 255)" onclick="scrollToSpot('spot-2')">
+          <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#ffffff" stroke-width="3" />
+          <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">2</text>
+          <rect x="-72" y="22" width="144" height="22" rx="4" fill="#ffffff" opacity="0.92" />
+          <text x="0" y="37" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="bold">上賀茂神社・門前茶屋</text>
+        </g>
+
+        <!-- ピン3：上賀茂エリア・ランチ（平坦） -->
+        <g class="pin-group" transform="translate(380, 275)" onclick="scrollToSpot('spot-3')">
+          <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#ffffff" stroke-width="3" />
+          <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">3</text>
+          <rect x="-72" y="22" width="144" height="22" rx="4" fill="#ffffff" opacity="0.92" />
+          <text x="0" y="37" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="bold">京野菜ダイニング 賀茂</text>
+        </g>
+
+        <!-- ピン4：国際会館方面（平坦・車便利） -->
+        <g class="pin-group" transform="translate(615, 315)" onclick="scrollToSpot('spot-4')">
+          <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#ffffff" stroke-width="3" />
+          <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">4</text>
+          <rect x="-76" y="22" width="152" height="22" rx="4" fill="#ffffff" opacity="0.92" />
+          <text x="0" y="37" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="bold">宝ヶ池テラス珈琲</text>
+        </g>
+
+        <!-- ピン5：北山通り沿い（平坦） -->
+        <g class="pin-group" transform="translate(390, 355)" onclick="scrollToSpot('spot-5')">
+          <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#ffffff" stroke-width="3" />
+          <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">5</text>
+          <rect x="-74" y="22" width="148" height="22" rx="4" fill="#ffffff" opacity="0.92" />
+          <text x="0" y="37" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="bold">北山洋食キッチン</text>
+        </g>
+      </svg>
+    </div>
+    <p class="map-caption">
+      <span>💡 <strong>使い方：</strong>地図上の番号（1〜5）をタップすると、下の詳細情報へ移動します。</span>
+    </p>
+  </section>
+
+  <!-- スポット一覧セクション -->
+  <section>
+    <div class="section-title">
+      <span>大学生のおすすめスポット 5選</span>
+    </div>
+
+    <!-- 絞り込みボタン -->
+    <div class="filter-bar" role="group" aria-label="条件で絞り込み">
+      <button class="filter-btn active" onclick="filterSpots('all', this)">すべて表示（5件）</button>
+      <button class="filter-btn" onclick="filterSpots('parking', this)">🅿️ 専用駐車場あり</button>
+      <button class="filter-btn" onclick="filterSpots('flat', this)">🚶 平坦エリアのみ</button>
+    </div>
+
+    <div class="spot-list" id="spotList">
+
+      <!-- 【編集用目印：スポット1】ここから書き換え可能 -->
+      <article class="spot-card" id="spot-1" data-parking="no" data-slope="hill">
+        <div class="spot-header">
+          <div class="spot-num">1</div>
+          <div class="spot-title-area">
+            <h3>神山ベーカリー＆カフェ（仮名）</h3>
+            <span class="spot-genre">カフェ・軽食 ／ 大学正門エリア</span>
+          </div>
+        </div>
+        <div class="info-badges">
+          <div class="badge badge-parking-no">
+            <span>🅿️</span>
+            <span>駐車場なし（バス・徒歩推奨）</span>
+          </div>
+          <div class="badge badge-slope-hill">
+            <span>⛰️</span>
+            <span>大学から下り坂・徒歩約6分（※帰りは上り坂）</span>
+          </div>
+        </div>
+        <div class="student-voice">
+          <span class="student-voice-label">🎓 現役京産大生のおすすめコメント</span>
+          キャンパスから一番近く、保護者の方の待機場所やプログラム合間の休憩にぴったりです。坂道の途中にあるので、大学へ戻る際は少し急な上り坂になります。歩きやすい靴がおすすめです！
+        </div>
+        <div class="spot-meta">
+          <span>🕒 営業時間：8:30〜18:00</span>
+          <span>📍 目安：京産大バス停から徒歩圏内</span>
+        </div>
+      </article>
+      <!-- 【編集用目印：スポット1】ここまで -->
+
+      <!-- 【編集用目印：スポット2】ここから書き換え可能 -->
+      <article class="spot-card" id="spot-2" data-parking="yes" data-slope="flat">
+        <div class="spot-header">
+          <div class="spot-num">2</div>
+          <div class="spot-title-area">
+            <h3>上賀茂神社＆門前やきもち茶屋（仮名）</h3>
+            <span class="spot-genre">観光・甘味処 ／ 上賀茂エリア</span>
+          </div>
+        </div>
+        <div class="info-badges">
+          <div class="badge badge-parking-yes">
+            <span>🅿️</span>
+            <span>専用・参拝者用駐車場あり（有料・台数多め）</span>
+          </div>
+          <div class="badge badge-slope-flat">
+            <span>🚶</span>
+            <span>平坦エリア・大学から車やバスで約8分</span>
+          </div>
+        </div>
+        <div class="student-voice">
+          <span class="student-voice-label">🎓 現役京産大生のおすすめコメント</span>
+          京産大からすぐ近くの世界遺産です！緑が多く平坦で歩きやすいので、お子様が個別相談に参加されている間の散策に最適。門前の名物「やきもち」はお土産にも喜ばれます。
+        </div>
+        <div class="spot-meta">
+          <span>🕒 営業時間：9:00〜16:30</span>
+          <span>📍 目安：市バス「上賀茂神社前」すぐ</span>
+        </div>
+      </article>
+      <!-- 【編集用目印：スポット2】ここまで -->
+
+      <!-- 【編集用目印：スポット3】ここから書き換え可能 -->
+      <article class="spot-card" id="spot-3" data-parking="yes" data-slope="flat">
+        <div class="spot-header">
+          <div class="spot-num">3</div>
+          <div class="spot-title-area">
+            <h3>京野菜ダイニング 賀茂（仮名）</h3>
+            <span class="spot-genre">和食ランチ ／ 上賀茂・御薗橋エリア</span>
+          </div>
+        </div>
+        <div class="info-badges">
+          <div class="badge badge-parking-yes">
+            <span>🅿️</span>
+            <span>専用駐車場あり（6台・満車時は隣にコインP）</span>
+          </div>
+          <div class="badge badge-slope-flat">
+            <span>🚶</span>
+            <span>平坦エリア・大学から車で約7分</span>
+          </div>
+        </div>
+        <div class="student-voice">
+          <span class="student-voice-label">🎓 現役京産大生のおすすめコメント</span>
+          地元・上賀茂の野菜を使った定食が味わえる落ち着いたお店です。坂を下りきった平坦な通り沿いにあり、お車でも停めやすいのが魅力。オープンキャンパス後の親子ランチによく使われています。
+        </div>
+        <div class="spot-meta">
+          <span>🕒 営業時間：11:30〜15:00 / 17:30〜21:00</span>
+          <span>📍 目安：上賀茂橋から東へ徒歩3分</span>
+        </div>
+      </article>
+      <!-- 【編集用目印：スポット3】ここまで -->
+
+      <!-- 【編集用目印：スポット4】ここから書き換え可能 -->
+      <article class="spot-card" id="spot-4" data-parking="yes" data-slope="flat">
+        <div class="spot-header">
+          <div class="spot-num">4</div>
+          <div class="spot-title-area">
+            <h3>宝ヶ池テラス珈琲（仮名）</h3>
+            <span class="spot-genre">大型カフェ・軽食 ／ 国際会館駅エリア</span>
+          </div>
+        </div>
+        <div class="info-badges">
+          <div class="badge badge-parking-yes">
+            <span>🅿️</span>
+            <span>専用駐車場あり（20台以上・広めで停めやすい）</span>
+          </div>
+          <div class="badge badge-slope-flat">
+            <span>🚶</span>
+            <span>平坦エリア・大学からシャトルバス／車で約10分</span>
+          </div>
+        </div>
+        <div class="student-voice">
+          <span class="student-voice-label">🎓 現役京産大生のおすすめコメント</span>
+          地下鉄「国際会館駅」のすぐ近くで、席数が多くゆったり過ごせるカフェです。駐車場が広くて運転しやすく、京産大のシャトルバス発着場からも近いので合流地点としても便利です。
+        </div>
+        <div class="spot-meta">
+          <span>🕒 営業時間：8:00〜20:00</span>
+          <span>📍 目安：地下鉄「国際会館駅」徒歩2分</span>
+        </div>
+      </article>
+      <!-- 【編集用目印：スポット4】ここまで -->
+
+      <!-- 【編集用目印：スポット5】ここから書き換え可能 -->
+      <article class="spot-card" id="spot-5" data-parking="no" data-slope="flat">
+        <div class="spot-header">
+          <div class="spot-num">5</div>
+          <div class="spot-title-area">
+            <h3>北山洋食キッチン（仮名）</h3>
+            <span class="spot-genre">洋食・カフェ ／ 北山通りエリア</span>
+          </div>
+        </div>
+        <div class="info-badges">
+          <div class="badge badge-parking-no">
+            <span>🅿️</span>
+            <span>専用駐車場なし（周辺にコインパーキング多数）</span>
+          </div>
+          <div class="badge badge-slope-flat">
+            <span>🚶</span>
+            <span>平坦エリア・大学からバス／車で約12分</span>
+          </div>
+        </div>
+        <div class="student-voice">
+          <span class="student-voice-label">🎓 現役京産大生のおすすめコメント</span>
+          おしゃれなショップが並ぶ北山通り沿いの人気洋食店です。通り全体がフラットで歩道も広く、植物園方面への散策も楽しめます。大学周辺の落ち着いた暮らしの雰囲気を感じていただけます。
+        </div>
+        <div class="spot-meta">
+          <span>🕒 営業時間：11:00〜21:00</span>
+          <span>📍 目安：地下鉄「北山駅」徒歩3分</span>
+        </div>
+      </article>
+      <!-- 【編集用目印：スポット5】ここまで -->
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>【ご来校の保護者様へのお知らせ】</strong></p>
+  <p>※KSU（神山キャンパス）は山裾の高台に位置しており、大学周辺は坂道が多くなっています。徒歩移動の際は歩きやすい靴でお越しください。</p>
+  <p>※掲載している店舗情報・営業時間・駐車場の空き状況は変更される場合があります。お出かけ前に各店舗の最新情報をご確認ください。</p>
+</footer>
+
+<script>
+  // マップのピンをクリックした際に該当スポットへスムーズスクロール＆ハイライト
+  function scrollToSpot(spotId) {
+    // フィルターがかかっている場合は解除して全表示にする
+    const allBtn = document.querySelector('.filter-btn');
+    filterSpots('all', allBtn);
+
+    const target = document.getElementById(spotId);
+    if (!target) return;
+
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    // 一時的に枠線を強調
+    document.querySelectorAll('.spot-card').forEach(card => card.classList.remove('highlight'));
+    target.classList.add('highlight');
+    setTimeout(() => {
+      target.classList.remove('highlight');
+    }, 2200);
+  }
+
+  // 条件絞り込み機能
+  function filterSpots(type, btnElement) {
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    btnElement.classList.add('active');
+
+    const cards = document.querySelectorAll('.spot-card');
+    cards.forEach(card => {
+      if (type === 'all') {
+        card.style.display = 'block';
+      } else if (type === 'parking') {
+        card.style.display = card.dataset.parking === 'yes' ? 'block' : 'none';
+      } else if (type === 'flat') {
+        card.style.display = card.dataset.slope === 'flat' ? 'block' : 'none';
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
